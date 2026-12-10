@@ -1,0 +1,12 @@
+<% content_for :title, "Termin eintragen" %>
+<h1>Termin eintragen</h1>
+<div class="glass card stack">
+  <%= render "shared/errors", object: @booking %>
+  <%= form_with scope: :booking, url: dashboard_bookings_path, class: "stack" do |f| %>
+    <label class="field">Leistung<%= f.select :service_id, @services.map { |s| ["#{s.name} (#{duration_label(s.duration_minutes)})", s.id] }, {}, class: "input" %></label>
+    <label class="field">Beginn<%= f.datetime_local_field :starts_at, value: @booking.starts_at&.strftime("%Y-%m-%dT%H:%M"), required: true, class: "input" %></label>
+    <label class="field">Name der Kundin / des Kunden<%= f.text_field :customer_name, required: true, maxlength: 120, class: "input" %></label>
+    <label class="field">E-Mail<%= f.email_field :customer_email, required: true, maxlength: 254, class: "input" %></label>
+    <%= f.submit "Speichern", class: "btn btn--primary" %>
+  <% end %>
+</div>

@@ -1,0 +1,30 @@
+<div class="container">
+  <section class="hero">
+    <div class="hero__text">
+      <span class="pill pill--teal">Online-Termine für kleine Läden</span>
+      <h1>Deine Kundschaft <span class="accent">bucht.</span> Du machst, was du liebst.</h1>
+      <p class="lead">Kein Telefon-Klingeln mitten im Haarschnitt. Deine Kundinnen buchen selbst – auch abends um elf. Du bekommst eine Nachricht, und der Termin steht im Kalender.</p>
+      <div class="row">
+        <%= link_to "Kostenlos starten", signup_path, class: "btn btn--primary" %>
+        <%= link_to "Anmelden", new_session_path, class: "btn btn--glass" %>
+      </div>
+      <p class="small muted">In 5 Minuten eingerichtet · 14 Tage kostenlos · DSGVO-konform</p>
+    </div>
+  </section>
+</div>
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__track">
+    <% 2.times do %><% %w[Friseur Physiotherapie Fahrschule Kosmetik Werkstatt Hundesalon Nagelstudio].each do |w| %><span><%= w %></span><span class="accent">•</span><% end %><% end %>
+  </div>
+</div>
+<div class="container">
+  <section class="section stack">
+    <span class="eyebrow">So geht's</span>
+    <h2>Drei Schritte. Dann klingelt's nur noch an der Ladentür.</h2>
+    <div class="grid3">
+      <div class="glass tile"><span class="num">01</span><h3>Leistungen eintragen</h3><p class="muted">Name, Dauer, Preis – fertig. Öffnungszeiten samt Mittagspause gleich dazu.</p></div>
+      <div class="glass tile"><span class="num">02</span><h3>Deinen Link teilen</h3><p class="muted">kommvorbei.de/dein-laden – auf Instagram, bei Google, als QR-Code im Schaufenster.</p></div>
+      <div class="glass tile"><span class="num">03</span><h3>Termine kommen rein</h3><p class="muted">Mit Bestätigung. Wer absagt, tut das per Link – der Platz ist sofort wieder frei.</p></div>
+    </div>
+  </section>
+</div>

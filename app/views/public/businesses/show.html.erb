@@ -1,0 +1,29 @@
+<% content_for :title, "#{@business.name} – Termin buchen" %>
+<div class="glass card stack">
+  <div class="row">
+    <% if @business.logo.attached? %>
+      <%= image_tag url_for(@business.logo), alt: "", width: 60, height: 60, class: "glass" %>
+    <% else %>
+      <span class="num" aria-hidden="true"><%= initials(@business.name) %></span>
+    <% end %>
+    <div>
+      <h1><%= @business.name %></h1>
+      <p class="small muted"><%= [@business.city, @business.street].compact_blank.join(" · ") %></p>
+    </div>
+  </div>
+  <% if @business.description.present? %><p class="muted"><%= @business.description %></p><% end %>
+</div>
+<h2 class="eyebrow">Wähle eine Leistung</h2>
+<% if @services.any? %>
+  <% @services.each do |service| %>
+    <%= link_to new_public_booking_path(@business.slug, service), class: "glass service" do %>
+      <span class="service__text">
+        <strong><%= service.name %></strong>
+        <span class="small muted"><%= duration_label(service.duration_minutes) %></span>
+      </span>
+      <strong class="accent"><%= euros(service.price_cents) %></strong>
+    <% end %>
+  <% end %>
+<% else %>
+  <p class="glass card muted">Hier gibt es noch keine buchbaren Leistungen.</p>
+<% end %>

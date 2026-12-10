@@ -1,0 +1,42 @@
+<% content_for :title, "#{@service.name} buchen – #{@business.name}" %>
+<div class="row">
+  <%= link_to "← Zurück", public_business_path(@business.slug), class: "btn btn--glass btn--small" %>
+  <div><p class="small muted"><%= @business.name %></p><strong><%= @service.name %> · <%= duration_label(@service.duration_minutes) %> · <%= euros(@service.price_cents) %></strong></div>
+</div>
+<h1>Wann passt es dir?</h1>
+
+<nav class="days" aria-label="Tag wählen">
+  <% @days.each do |day| %>
+    <%= link_to new_public_booking_path(@business.slug, @service, date: day.iso8601),
+                class: "day #{'day--active' if day == @date}", "aria-current": (day == @date ? "date" : nil) do %>
+      <%= weekday_short(day) %><b><%= day.day %></b>
+    <% end %>
+  <% end %>
+</nav>
+
+<%= form_with model: @booking_form, scope: :booking_form, url: public_bookings_path(@business.slug, service_id: @service.id), class: "stack" do |f| %>
+  <%= render "shared/errors", object: @booking_form %>
+  <fieldset class="glass slots">
+    <legend class="sr-only">Uhrzeit wählen</legend>
+    <% if @slots.empty? %>
+      <p class="muted">An diesem Tag ist leider nichts frei.</p>
+    <% end %>
+    <% @slots.each do |slot| %>
+      <% value = slot[:starts_at].iso8601 %>
+      <label class="slot <%= 'slot--taken' unless slot[:available] %>">
+        <%= f.radio_button :starts_at, value, disabled: !slot[:available], required: true, "aria-label": "#{slot[:starts_at].strftime('%H:%M')}#{' – vergeben' unless slot[:available]}" %>
+        <span><%= slot[:starts_at].strftime("%H:%M") %></span>
+      </label>
+    <% end %>
+  </fieldset>
+
+  <div class="glass card stack">
+    <label class="field">Dein Name<%= f.text_field :name, required: true, maxlength: 120, autocomplete: "name", class: "input" %></label>
+    <label class="field">E-Mail<%= f.email_field :email, required: true, maxlength: 254, autocomplete: "email", class: "input" %></label>
+    <label class="field">Telefon (optional)<%= f.telephone_field :phone, maxlength: 25, autocomplete: "tel", class: "input" %></label>
+    <label class="field">Notiz an den Laden (optional)<%= f.text_area :customer_note, maxlength: 500, rows: 2, class: "input" %></label>
+    <label class="check"><%= f.check_box :privacy_consent, required: true %><span>Ich stimme zu, dass <%= @business.name %> meine Daten für diesen Termin nutzt. <a href="#">Datenschutz</a></span></label>
+    <p class="small muted">Kostenlos absagen bis <%= @business.cancellation_deadline_hours %> Std. vorher.</p>
+    <%= f.submit "Verbindlich buchen", class: "btn btn--primary btn--block" %>
+  </div>
+<% end %>

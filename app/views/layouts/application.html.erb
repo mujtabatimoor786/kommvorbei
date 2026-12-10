@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head><%= render "shared/head" %></head>
+  <body>
+    <%= render "shared/blobs" %>
+    <div class="page">
+      <div class="container">
+        <header class="nav glass">
+          <%= link_to root_path, class: "logo", "aria-label": "Kommvorbei Startseite" do %><%= render "shared/logo" %>kommvorbei<% end %>
+          <nav class="nav__links" aria-label="Hauptnavigation">
+            <% if authenticated? %>
+              <%= link_to "Dashboard", dashboard_root_path %>
+              <%= button_to "Abmelden", session_path, method: :delete, class: "btn btn--glass btn--small" %>
+            <% else %>
+              <%= link_to "Anmelden", new_session_path %>
+              <%= link_to "Kostenlos starten", signup_path, class: "btn btn--primary btn--small" %>
+            <% end %>
+          </nav>
+        </header>
+        <%= render "shared/flash" %>
+      </div>
+      <main><%= yield %></main>
+      <footer class="footer">
+        <div class="container row between">
+          <span>© <%= Date.current.year %> Kommvorbei · Gemacht in Oberbayern</span>
+          <span class="row"><a href="#">Impressum</a><a href="#">Datenschutz</a><a href="#">AGB</a></span>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

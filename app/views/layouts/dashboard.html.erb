@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head><% content_for :robots, "noindex,nofollow" %><%= render "shared/head" %></head>
+  <body>
+    <%= render "shared/blobs" %>
+    <div class="page app">
+      <aside class="sidebar glass">
+        <%= link_to dashboard_root_path, class: "logo" do %><%= render "shared/logo" %>kommvorbei<% end %>
+        <nav aria-label="Dashboard">
+          <%= link_to "Kalender", dashboard_root_path, "aria-current": (controller_name == "calendar" ? "page" : nil) %>
+          <%= link_to "Leistungen", dashboard_services_path, "aria-current": (controller_name == "services" ? "page" : nil) %>
+          <%= link_to "Einstellungen", edit_dashboard_business_path, "aria-current": (controller_name == "businesses" && controller_path.start_with?("dashboard") ? "page" : nil) %>
+          <% if current_user&.platform_admin? %><%= link_to "Admin", admin_root_path, "aria-current": (controller_path.start_with?("admin") ? "page" : nil) %><% end %>
+        </nav>
+        <% if @business %>
+          <div class="glass card small stack">
+            <span class="muted">Deine Buchungsseite</span>
+            <%= link_to "kommvorbei.de/#{@business.slug}", public_business_path(@business.slug) %>
+          </div>
+        <% end %>
+        <%= button_to "Abmelden", session_path, method: :delete, class: "link" %>
+      </aside>
+      <main class="main">
+        <%= render "shared/flash" %>
+        <%= yield %>
+      </main>
+    </div>
+  </body>
+</html>

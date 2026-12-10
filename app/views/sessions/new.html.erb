@@ -1,0 +1,17 @@
+<% content_for :title, "Anmelden – Kommvorbei" %>
+<div class="narrow section">
+  <div class="glass card stack">
+    <h1>Schön, dich wiederzusehen.</h1>
+    <%= form_with url: session_path, class: "stack" do |form| %>
+      <label class="field">E-Mail
+        <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "anna@salon-anna.de", value: params[:email_address], class: "input", maxlength: 254 %>
+      </label>
+      <label class="field">Passwort
+        <%= form.password_field :password, required: true, autocomplete: "current-password", class: "input", maxlength: 72 %>
+      </label>
+      <%= link_to "Passwort vergessen?", new_password_path, class: "small" %>
+      <%= form.submit "Anmelden", class: "btn btn--primary btn--block" %>
+    <% end %>
+    <p class="small muted">Noch kein Konto? <%= link_to "Jetzt kostenlos starten", signup_path %></p>
+  </div>
+</div>

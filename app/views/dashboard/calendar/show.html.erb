@@ -1,0 +1,53 @@
+<% content_for :title, "Kalender – #{@business.name}" %>
+<div class="row between">
+  <div>
+    <p class="muted">Hallo <%= current_user.first_name.presence || @business.name %></p>
+    <h1><%= long_date(@date) %></h1>
+  </div>
+  <div class="row">
+    <%= link_to "←", dashboard_root_path(date: (@date - 1).iso8601), class: "btn btn--glass btn--small", "aria-label": "Vorheriger Tag" %>
+    <%= link_to "Heute", dashboard_root_path, class: "btn btn--glass btn--small" %>
+    <%= link_to "→", dashboard_root_path(date: (@date + 1).iso8601), class: "btn btn--glass btn--small", "aria-label": "Nächster Tag" %>
+    <%= link_to "+ Termin eintragen", new_dashboard_booking_path, class: "btn btn--primary btn--small" %>
+  </div>
+</div>
+
+<div class="kpis">
+  <div class="glass kpi"><span class="small muted">Termine an diesem Tag</span><b><%= @active_count %></b></div>
+  <div class="glass kpi"><span class="small muted">Nächster Termin</span><b><%= @next_booking ? @next_booking.starts_at.in_time_zone(@business.time_zone).strftime("%H:%M") : "–" %></b></div>
+  <div class="glass kpi"><span class="small muted">Leistungen</span><b><%= @business.services.bookable.count %></b></div>
+</div>
+
+<div class="split">
+  <section class="glass" aria-label="Termine">
+    <% if @bookings.any? %>
+      <ul class="agenda">
+        <% @bookings.each do |booking| %>
+          <li class="is-<%= booking.status %>">
+            <%= link_to dashboard_root_path(date: @date.iso8601, booking_id: booking.id), "aria-current": (booking == @selected ? "true" : nil) do %>
+              <time datetime="<%= booking.starts_at.iso8601 %>"><%= booking.starts_at.in_time_zone(@business.time_zone).strftime("%H:%M") %></time>
+              <span><strong><%= booking.customer.name %></strong><br><span class="small"><%= booking.service.name %></span></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="card muted">Keine Termine an diesem Tag.</p>
+    <% end %>
+  </section>
+
+  <% if @selected %>
+    <section class="glass card stack" aria-label="Termin-Details">
+      <%= status_pill(@selected) %>
+      <h2><%= @selected.customer.name %></h2>
+      <p class="muted"><%= @selected.starts_at.in_time_zone(@business.time_zone).strftime("%H:%M") %> Uhr · <%= @selected.service.name %> · <%= @selected.price_label %> · <%= @selected.online? ? "online" : "manuell" %></p>
+      <% if @selected.customer_note.present? %><p><strong>Notiz:</strong> <%= @selected.customer_note %></p><% end %>
+      <% if @selected.customer.no_show_count.positive? %><p class="small accent">Nicht erschienen: <%= @selected.customer.no_show_count %>×</p><% end %>
+      <% if @selected.active? %>
+        <%= button_to "Ist erschienen", dashboard_booking_path(@selected), method: :patch, params: { booking: { status: "completed" } }, class: "btn btn--light btn--block" %>
+        <%= button_to "Nicht erschienen", dashboard_booking_path(@selected), method: :patch, params: { booking: { status: "no_show" } }, class: "btn btn--glass btn--block" %>
+        <%= button_to "Absagen", dashboard_booking_path(@selected), method: :patch, params: { booking: { status: "cancelled" } }, class: "link", form: { data: { turbo_confirm: "Termin absagen?" } } %>
+      <% end %>
+    </section>
+  <% end %>
+</div>

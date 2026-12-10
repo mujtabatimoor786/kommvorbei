@@ -1,0 +1,16 @@
+<% content_for :title, "Neues Passwort – Kommvorbei" %>
+<% content_for :robots, "noindex,nofollow" %>
+<div class="narrow section">
+  <div class="glass card stack">
+    <h1>Neues Passwort</h1>
+    <%= form_with url: password_path(params[:token]), method: :put, class: "stack" do |form| %>
+      <label class="field">Neues Passwort (mind. 12 Zeichen)
+        <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: 12, maxlength: 72, class: "input" %>
+      </label>
+      <label class="field">Passwort wiederholen
+        <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", minlength: 12, maxlength: 72, class: "input" %>
+      </label>
+      <%= form.submit "Passwort speichern", class: "btn btn--primary btn--block" %>
+    <% end %>
+  </div>
+</div>

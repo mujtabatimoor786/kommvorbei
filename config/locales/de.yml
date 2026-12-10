@@ -1,0 +1,39 @@
+de:
+  date:
+    abbr_day_names: [So, Mo, Di, Mi, Do, Fr, Sa]
+    day_names: [Sonntag, Montag, Dienstag, Mittwoch, Donnerstag, Freitag, Samstag]
+    abbr_month_names: [~, Jan., Feb., März, Apr., Mai, Juni, Juli, Aug., Sep., Okt., Nov., Dez.]
+    month_names: [~, Januar, Februar, März, April, Mai, Juni, Juli, August, September, Oktober, November, Dezember]
+    order: [day, month, year]
+    formats:
+      default: "%d.%m.%Y"
+      short: "%-d. %b"
+      long: "%-d. %B %Y"
+  time:
+    am: vormittags
+    pm: nachmittags
+    formats:
+      default: "%d.%m.%Y, %H:%M Uhr"
+      short: "%d.%m., %H:%M"
+      long: "%-d. %B %Y, %H:%M Uhr"
+  activerecord:
+    errors:
+      messages:
+        record_invalid: "Gültigkeitsprüfung fehlgeschlagen: %{errors}"
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      blank: "muss ausgefüllt werden"
+      invalid: "ist nicht gültig"
+      taken: "ist bereits vergeben"
+      too_short: "ist zu kurz (mindestens %{count} Zeichen)"
+      too_long: "ist zu lang (höchstens %{count} Zeichen)"
+      confirmation: "stimmt nicht mit %{attribute} überein"
+      accepted: "muss akzeptiert werden"
+      inclusion: "ist kein gültiger Wert"
+      exclusion: "ist nicht verfügbar"
+      not_a_number: "ist keine Zahl"
+      not_an_integer: "muss eine ganze Zahl sein"
+      in: "muss zwischen %{count} liegen"
+      greater_than_or_equal_to: "muss größer oder gleich %{count} sein"
+      less_than_or_equal_to: "muss kleiner oder gleich %{count} sein"

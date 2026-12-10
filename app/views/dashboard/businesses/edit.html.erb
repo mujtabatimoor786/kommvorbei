@@ -1,0 +1,33 @@
+<% content_for :title, "Einstellungen" %>
+<h1>Einstellungen</h1>
+<div class="glass card stack">
+  <%= render "shared/errors", object: @business %>
+  <%= form_with model: @business, url: dashboard_business_path, method: :patch, class: "stack" do |f| %>
+    <label class="field">Name<%= f.text_field :name, required: true, maxlength: 120, class: "input" %></label>
+    <label class="field">Logo (PNG, JPEG oder WebP, max. 2 MB)<%= f.file_field :logo, accept: "image/png,image/jpeg,image/webp", class: "input" %></label>
+    <label class="field">Beschreibung<%= f.text_area :description, maxlength: 2000, rows: 3, class: "input" %></label>
+    <div class="row">
+      <label class="field">Straße<%= f.text_field :street, maxlength: 120, class: "input" %></label>
+      <label class="field">PLZ<%= f.text_field :postal_code, maxlength: 10, class: "input" %></label>
+      <label class="field">Ort<%= f.text_field :city, maxlength: 80, class: "input" %></label>
+    </div>
+    <div class="row">
+      <label class="field">Telefon<%= f.telephone_field :phone, maxlength: 25, class: "input" %></label>
+      <label class="field">E-Mail<%= f.email_field :email, maxlength: 254, class: "input" %></label>
+    </div>
+    <h2 class="eyebrow">Buchungsregeln</h2>
+    <div class="row">
+      <label class="field">Mindestvorlauf (Minuten)<%= f.number_field :min_notice_minutes, min: 0, max: 10080, class: "input" %></label>
+      <label class="field">Max. Tage im Voraus<%= f.number_field :max_advance_days, min: 1, max: 365, class: "input" %></label>
+      <label class="field">Absagen bis (Std. vorher)<%= f.number_field :cancellation_deadline_hours, min: 0, max: 168, class: "input" %></label>
+    </div>
+    <h2 class="eyebrow">Impressum</h2>
+    <div class="row">
+      <label class="field">Firmenname<%= f.text_field :legal_name, maxlength: 120, class: "input" %></label>
+      <label class="field">Vertreten durch<%= f.text_field :legal_representative, maxlength: 120, class: "input" %></label>
+      <label class="field">Registereintrag<%= f.text_field :register_entry, maxlength: 120, class: "input" %></label>
+      <label class="field">USt-IdNr.<%= f.text_field :vat_id, maxlength: 20, class: "input" %></label>
+    </div>
+    <%= f.submit "Speichern", class: "btn btn--primary" %>
+  <% end %>
+</div>

@@ -1,0 +1,42 @@
+<% content_for :title, "Kostenlos starten – Kommvorbei" %>
+<div class="narrow section">
+  <div class="glass card stack">
+    <h1>Dein Laden, online buchbar.</h1>
+    <%= render "shared/errors", object: @user %>
+    <%= render "shared/errors", object: @business %>
+    <%= form_with url: signup_path, class: "stack" do |f| %>
+      <%= fields_for :business, @business do |b| %>
+        <label class="field">Name deines Ladens
+          <%= b.text_field :name, required: true, maxlength: 120, placeholder: "Salon Anna", autocomplete: "organization", class: "input" %>
+        </label>
+        <label class="field">Dein Link: kommvorbei.de/…
+          <%= b.text_field :slug, required: true, maxlength: 60, pattern: "[a-z0-9]+(-[a-z0-9]+)*", placeholder: "salon-anna", class: "input" %>
+        </label>
+        <label class="field">Branche
+          <%= b.select :category, [["Friseur", "hairdresser"], ["Physiotherapie", "physio"], ["Fahrschule", "driving_school"], ["Kosmetik & Nägel", "beauty"], ["Werkstatt", "workshop"], ["Hundesalon", "pet_grooming"], ["Andere", "other"]], {}, class: "input" %>
+        </label>
+        <label class="field">Ort
+          <%= b.text_field :city, maxlength: 80, placeholder: "Weilheim", class: "input" %>
+        </label>
+      <% end %>
+      <%= fields_for :user, @user do |u| %>
+        <div class="row">
+          <label class="field"><span>Vorname</span><%= u.text_field :first_name, maxlength: 80, autocomplete: "given-name", class: "input" %></label>
+          <label class="field"><span>Nachname</span><%= u.text_field :last_name, maxlength: 80, autocomplete: "family-name", class: "input" %></label>
+        </div>
+        <label class="field">E-Mail
+          <%= u.email_field :email_address, required: true, maxlength: 254, autocomplete: "username", class: "input" %>
+        </label>
+        <label class="field">Passwort (mind. 12 Zeichen)
+          <%= u.password_field :password, required: true, minlength: 12, maxlength: 72, autocomplete: "new-password", class: "input" %>
+        </label>
+        <label class="field">Passwort wiederholen
+          <%= u.password_field :password_confirmation, required: true, minlength: 12, maxlength: 72, autocomplete: "new-password", class: "input" %>
+        </label>
+      <% end %>
+      <label class="check"><%= check_box_tag :accept_terms, "1", false, required: true %><span>Ich akzeptiere die <a href="#">AGB</a> und die <a href="#">Datenschutzerklärung</a>.</span></label>
+      <%= f.submit "14 Tage kostenlos testen", class: "btn btn--primary btn--block" %>
+    <% end %>
+    <p class="small muted">Schon dabei? <%= link_to "Anmelden", new_session_path %></p>
+  </div>
+</div>

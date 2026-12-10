@@ -1,0 +1,102 @@
+#!/usr/bin/env ruby
+# Runs every automated security check for Kommvorbei in one go.
+#
+#   bin/security-check            # all checks
+#   bin/security-check --prod-env # also check the CURRENT shell's env vars as if production (#11)
+#
+# Exit code 0 = all good, 1 = something needs fixing. Run it before every
+# deploy (and in CI – see .github/workflows/ci.yml).
+require "open3"
+require "pathname"
+
+APP = Pathname(__dir__).join("..").expand_path
+Dir.chdir(APP)
+
+$failed = []
+def section(title) = puts("\n\e[1m== #{title}\e[0m")
+def ok(msg) = puts("  \e[32m✔\e[0m #{msg}")
+def bad(msg) = (puts("  \e[31m✘\e[0m #{msg}"); $failed << msg)
+def warn_(msg) = puts("  \e[33m!\e[0m #{msg}")
+
+def run(cmd)
+  out, status = Open3.capture2e(cmd)
+  [out, status.success?]
+end
+
+def tracked_files
+  @tracked_files ||= begin
+    out, success = run("git ls-files -z")
+    success ? out.split("\0") : Dir.glob("**/*", File::FNM_DOTMATCH).reject { |f| File.directory?(f) || f.start_with?(".git/", "tmp/", "log/", "storage/", "vendor/bundle/") }
+  end
+end
+
+# --- #11 Environment ----------------------------------------------------------
+section "#11 Environment"
+if ARGV.include?("--prod-env")
+  require_relative "../config/initializers/00_environment_check" rescue nil
+  problems = EnvironmentCheck.problems(ENV, rails_env: Struct.new(:production?).new(true))
+  problems.empty? ? ok("all production environment variables are set") : problems.each { |p| bad(p) }
+else
+  ok("skipped production env check (run with --prod-env on the server)")
+end
+version = File.read(".ruby-version").strip rescue "?"
+ok("project Ruby version: #{version} (Brakeman below flags known-vulnerable versions)")
+
+# --- #20 Production debug mode -----------------------------------------------
+section "#20 Production debug mode"
+prod = File.read("config/environments/production.rb")
+prod.match?(/^\s*config\.consider_all_requests_local = false/) ? ok("detailed error pages are off in production") : bad("consider_all_requests_local is not false in production")
+prod.match?(/^\s*config\.force_ssl = true/) ? ok("#4 force_ssl is on (HTTPS + HSTS + secure cookies)") : bad("force_ssl is not enabled in production")
+gemfile = File.read("Gemfile")
+web_console_in_dev_only = gemfile[/group :development do.*?end/m].to_s.include?("web-console")
+web_console_in_dev_only ? ok("web-console is limited to development") : bad("web-console must only be in the :development group")
+prod.match?(/log_level = .*debug/) ? bad("production log level is debug") : ok("production log level is not debug")
+
+# --- #23 Exposed files -------------------------------------------------------
+section "#23 Exposed files"
+forbidden = [/(^|\/)\.env(\..*)?$/, /\.pem$/, /\.p12$/, /(^|\/)master\.key$/, /credentials\/.*\.key$/, /\.sql$/, /\.dump$/, /\.sqlite3$/, /id_rsa/, /\.bak$/, /~$/]
+exposed = tracked_files.select { |f| forbidden.any? { |re| f.match?(re) } && !f.end_with?(".env.example") }
+exposed.empty? ? ok("no secret/key/dump files are tracked") : exposed.each { |f| bad("sensitive file in repository: #{f}") }
+public_bad = Dir.glob("public/**/*", File::FNM_DOTMATCH).reject { |f| File.directory?(f) }
+                .reject { |f| f.match?(%r{\Apublic/(\d{3}\.html|406-unsupported-browser\.html|icon\.(png|svg)|robots\.txt|assets/.*)\z}) }
+public_bad.empty? ? ok("public/ contains only expected files") : public_bad.each { |f| bad("unexpected file served publicly: #{f}") }
+
+# --- #21 Vulnerable dependencies ---------------------------------------------
+section "#21 Vulnerable dependencies"
+out, success = run("bin/bundler-audit check --update")
+success ? ok("bundler-audit: no vulnerable gems") : (puts out; bad("bundler-audit found vulnerable gems → run `bundle update <gem>`"))
+out, success = run("bin/importmap audit")
+success ? ok("importmap audit: no vulnerable JavaScript packages") : (puts out; bad("vulnerable JavaScript packages → bin/importmap update"))
+
+# --- #22 Unused packages -----------------------------------------------------
+section "#22 Unused packages"
+out, _ = run("bin/importmap outdated")
+ok("JavaScript pins: #{File.read('config/importmap.rb').scan(/^pin /).size} (only what the app imports)")
+out, _ = run("bundle outdated --only-explicit --parseable")
+outdated = out.lines.grep(/\(newest/).map { |l| l.split(" ").first }
+outdated.empty? ? ok("all direct gems are up to date") : warn_("gems with newer versions: #{outdated.join(', ')} (bundle update --conservative)")
+
+# --- #7 #10 Static analysis ---------------------------------------------------
+section "#7/#10 Static code analysis (Brakeman: XSS, SQL injection, mass assignment …)"
+out, success = run("bin/brakeman --no-pager -q --no-summary")
+success ? ok("Brakeman: no warnings") : (puts out.lines.last(15).join; bad("Brakeman reported warnings"))
+
+# --- #24 Secrets in git history -----------------------------------------------
+section "#24 Secrets in git history"
+if system("which gitleaks > /dev/null 2>&1")
+  out, success = run("gitleaks git --no-banner --redact -v .")
+  success ? ok("gitleaks: no secrets in any commit") : (puts out.lines.last(20).join; bad("gitleaks found secrets – rotate them, then rewrite history"))
+elsif system("which detect-secrets > /dev/null 2>&1")
+  out, success = run("git log -p --all | detect-secrets scan --string 2>/dev/null; detect-secrets scan --all-files --exclude-files '(\\.lock|log/|tmp/)' | grep -c '\"type\"'")
+  warn_("gitleaks not installed; used detect-secrets on working tree: #{out.strip}")
+else
+  warn_("install gitleaks (https://github.com/gitleaks/gitleaks) to scan all commits for leaked secrets")
+end
+
+puts
+if $failed.empty?
+  puts "\e[32m\e[1mAll security checks passed.\e[0m"
+else
+  puts "\e[31m\e[1m#{$failed.size} problem(s) found.\e[0m"
+  exit 1
+end

@@ -1,0 +1,31 @@
+<% content_for :title, "Admin" %>
+<h1>Admin</h1>
+<section class="glass card stack">
+  <h2 class="eyebrow">Läden</h2>
+  <table class="list">
+    <thead><tr><th>Name</th><th>Link</th><th>Inhaber</th><th>Status</th><th><span class="sr-only">Aktion</span></th></tr></thead>
+    <tbody>
+      <% @businesses.each do |b| %>
+        <tr>
+          <td><%= b.name %></td>
+          <td><%= link_to b.slug, public_business_path(b.slug) %></td>
+          <td><%= b.owner.email_address %></td>
+          <td><%= b.status %></td>
+          <td><%= button_to (b.active? ? "Sperren" : "Freigeben"), admin_business_path(b), method: :patch,
+                            params: { business: { status: (b.active? ? "suspended" : "active") } }, class: "btn btn--glass btn--small" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+<section class="glass card stack">
+  <h2 class="eyebrow">Letzte Sicherheitsereignisse</h2>
+  <table class="list">
+    <thead><tr><th>Zeit</th><th>Ereignis</th><th>IP</th><th>Pfad</th></tr></thead>
+    <tbody>
+      <% @recent_events.each do |e| %>
+        <tr><td><%= l(e.created_at, format: :short) rescue e.created_at %></td><td><%= e.event %></td><td><%= e.ip_address %></td><td><%= e.path %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>

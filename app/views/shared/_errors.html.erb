@@ -1,0 +1,6 @@
+<% if object.errors.any? %>
+  <div class="errors" role="alert">
+    <strong>Bitte prüfe deine Angaben:</strong>
+    <ul><% object.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
+  </div>
+<% end %>

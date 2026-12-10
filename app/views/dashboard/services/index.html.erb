@@ -1,0 +1,22 @@
+<% content_for :title, "Leistungen" %>
+<div class="row between"><h1>Leistungen</h1><%= link_to "+ Neue Leistung", new_dashboard_service_path, class: "btn btn--primary btn--small" %></div>
+<div class="glass card">
+  <% if @services.any? %>
+    <table class="list">
+      <thead><tr><th>Name</th><th>Dauer</th><th>Preis</th><th>Status</th><th><span class="sr-only">Aktion</span></th></tr></thead>
+      <tbody>
+        <% @services.each do |service| %>
+          <tr>
+            <td><%= service.name %></td>
+            <td><%= duration_label(service.duration_minutes) %></td>
+            <td><%= euros(service.price_cents) %></td>
+            <td><%= service.active? ? tag.span("Buchbar", class: "pill pill--teal") : tag.span("Versteckt", class: "pill pill--grey") %></td>
+            <td><%= link_to "Bearbeiten", edit_dashboard_service_path(service) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="muted">Noch keine Leistungen. Leg deine erste an – z. B. „Herrenhaarschnitt, 30 Min, 25 €“.</p>
+  <% end %>
+</div>

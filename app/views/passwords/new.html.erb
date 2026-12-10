@@ -1,0 +1,13 @@
+<% content_for :title, "Passwort vergessen – Kommvorbei" %>
+<div class="narrow section">
+  <div class="glass card stack">
+    <h1>Passwort vergessen?</h1>
+    <p class="muted">Wir schicken dir einen Link. Er ist 15 Minuten gültig.</p>
+    <%= form_with url: passwords_path, class: "stack" do |form| %>
+      <label class="field">E-Mail
+        <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", class: "input", maxlength: 254 %>
+      </label>
+      <%= form.submit "Link schicken", class: "btn btn--primary btn--block" %>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,11 @@
+Hallo <%= @booking.customer.name %>,
+
+dein Termin bei <%= @business.name %> ist bestätigt:
+
+<%= @booking.starts_at.in_time_zone(@business.time_zone).strftime("%d.%m.%Y, %H:%M") %> Uhr
+<%= @booking.service.name %> · <%= @booking.price_label %>
+
+Termin ansehen oder absagen: <%= manage_booking_url(@booking.manage_token) %>
+
+Bis bald!
+<%= @business.name %>

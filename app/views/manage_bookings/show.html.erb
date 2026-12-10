@@ -1,0 +1,20 @@
+<% content_for :title, "Dein Termin – #{@business.name}" %>
+<% content_for :robots, "noindex,nofollow" %>
+<div class="glass card stack">
+  <% if @booking.active? %>
+    <div class="glass success-icon" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7" stroke="#2BD4BD" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1>Du bist gebucht!</h1>
+  <% else %>
+    <h1>Dein Termin</h1>
+  <% end %>
+  <%= status_pill(@booking) %>
+  <p><strong><%= long_date(@booking.starts_at) %> · <%= @booking.starts_at.in_time_zone(@business.time_zone).strftime("%H:%M") %> Uhr</strong></p>
+  <p class="muted"><%= @booking.service.name %> · <%= @booking.price_label %></p>
+  <p class="muted"><%= @business.name %><%= ", #{@business.street}" if @business.street.present? %><%= ", #{@business.city}" if @business.city.present? %></p>
+  <% if @booking.cancellable_by_customer? %>
+    <%= button_to "Termin absagen", manage_booking_path(@booking.manage_token), method: :delete, class: "btn btn--glass btn--block", form: { data: { turbo_confirm: "Wirklich absagen?" } } %>
+  <% elsif @booking.active? %>
+    <p class="small muted">Online absagen ist nicht mehr möglich. Bitte ruf kurz an<%= ": #{@business.phone}" if @business.phone.present? %>.</p>
+  <% end %>
+  <%= link_to "Noch einen Termin buchen", public_business_path(@business.slug) %>
+</div>

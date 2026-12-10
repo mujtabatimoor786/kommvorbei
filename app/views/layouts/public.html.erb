@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head><%= render "shared/head" %></head>
+  <body>
+    <%= render "shared/blobs" %>
+    <div class="page narrow">
+      <div class="stack">
+        <div class="flash-wrap"><%= render "shared/flash" %></div>
+        <%= yield %>
+        <p class="small muted">Gebucht über <%= link_to "kommvorbei", root_path %></p>
+      </div>
+    </div>
+  </body>
+</html>

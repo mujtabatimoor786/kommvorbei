@@ -1,0 +1,6 @@
+# Public booking pages may be indexed. Private areas are login-protected anyway.
+User-agent: *
+Disallow: /dashboard
+Disallow: /b/
+Disallow: /session
+Disallow: /passwords

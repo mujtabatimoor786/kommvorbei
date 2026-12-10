@@ -1,0 +1,14 @@
+<div class="glass card stack">
+  <%= render "shared/errors", object: service %>
+  <%= form_with model: service, url: (service.persisted? ? dashboard_service_path(service) : dashboard_services_path), class: "stack" do |f| %>
+    <label class="field">Name<%= f.text_field :name, required: true, maxlength: 120, class: "input" %></label>
+    <label class="field">Beschreibung (optional)<%= f.text_area :description, maxlength: 1000, rows: 2, class: "input" %></label>
+    <div class="row">
+      <label class="field">Dauer (Minuten)<%= f.number_field :duration_minutes, min: 5, max: 480, step: 5, required: true, class: "input" %></label>
+      <label class="field">Puffer danach (Minuten)<%= f.number_field :buffer_minutes, min: 0, max: 120, step: 5, class: "input" %></label>
+      <label class="field">Preis (€)<%= f.text_field :price_euros, value: format("%.2f", service.price_euros).tr(".", ","), inputmode: "decimal", required: true, class: "input" %></label>
+    </div>
+    <label class="check"><%= f.check_box :active %><span>Online buchbar</span></label>
+    <%= f.submit "Speichern", class: "btn btn--primary" %>
+  <% end %>
+</div>
